@@ -1,0 +1,1230 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    .frame {
+      --bg: #F2F2F7;
+      --surface: #FFFFFF;
+      --surface-alt: #F7F7F9;
+      --text-primary: #1D1D1F;
+      --text-secondary: #6E6E73;
+      --text-tertiary: #AEAEB2;
+      --separator: rgba(60,60,67,0.13);
+      --green: #34C759;
+      --green-tint: #E7F9EB;
+      --orange: #FF9500;
+      --orange-tint: #FFF3E0;
+      --red: #FF3B30;
+      --red-tint: #FFEBEA;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      color: var(--text-primary);
+      background: var(--surface);
+      position: relative;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    .frame * { font-family: inherit; }
+    .num { font-variant-numeric: tabular-nums; }
+    .scroll { overflow-y: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+    .scroll::-webkit-scrollbar { display: none; }
+    .card {
+      background: var(--surface);
+      border-radius: 20px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.04), 0 10px 28px rgba(0,0,0,0.05);
+    }
+    .btn-primary {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      background: var(--accent); color: #fff; font-weight: 600; font-size: 16px;
+      border: none; border-radius: 999px; cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+      box-shadow: 0 10px 22px -8px color-mix(in srgb, var(--accent) 55%, transparent);
+    }
+    .btn-primary:active { transform: scale(0.97); }
+    .btn-secondary {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      background: var(--surface-alt); color: var(--text-primary); font-weight: 600; font-size: 16px;
+      border: 1px solid var(--separator); border-radius: 999px; cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    .btn-secondary:active { transform: scale(0.97); }
+    .btn-danger {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      background: var(--red); color: #fff; font-weight: 600; font-size: 16px;
+      border: none; border-radius: 999px; cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    .btn-danger:active { transform: scale(0.97); }
+    .pressable { cursor: pointer; transition: transform 0.15s ease, opacity 0.15s ease; }
+    .pressable:active { transform: scale(0.97); opacity: 0.85; }
+    .chip {
+      border-radius: 999px; font-weight: 600; font-size: 13px; cursor: pointer;
+      border: 1px solid var(--separator); background: var(--surface-alt); color: var(--text-secondary);
+      transition: all 0.2s ease; white-space: nowrap; flex-shrink: 0;
+    }
+    .chip.on { background: color-mix(in srgb, var(--accent) 14%, white); border-color: color-mix(in srgb, var(--accent) 35%, transparent); color: var(--accent); }
+    .toggle { width: 51px; height: 31px; border-radius: 16px; position: relative; cursor: pointer; transition: background 0.2s ease; flex-shrink: 0; background: var(--separator); }
+    .toggle.on { background: var(--accent); }
+    .toggle .thumb { width: 27px; height: 27px; border-radius: 50%; background: #fff; position: absolute; top: 2px; left: 2px; transition: transform 0.2s cubic-bezier(.4,0,.2,1); box-shadow: 0 3px 8px rgba(0,0,0,0.15); }
+    .toggle.on .thumb { transform: translateX(20px); }
+    .stepper-btn { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; border: 1px solid var(--separator); background: var(--surface); transition: transform 0.15s ease; }
+    .stepper-btn:active { transform: scale(0.9); }
+    input[type=range] { -webkit-appearance: none; width: 100%; height: 4px; border-radius: 2px; background: var(--separator); outline: none; }
+    input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; border-radius: 50%; background: #fff; border: 1px solid rgba(0,0,0,0.08); box-shadow: 0 2px 10px rgba(0,0,0,0.25); cursor: pointer; margin-top: -9px; }
+    .field { font-family: inherit; -webkit-appearance: none; outline: none; border: 1px solid var(--separator); background: var(--surface-alt); border-radius: 14px; color: var(--text-primary); }
+    .field::placeholder { color: var(--text-tertiary); }
+    .field:focus { border-color: var(--accent); background: var(--surface); }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { opacity: 0.7; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes sheetIn { from { transform: translateY(100%); } to { transform: translateY(0); } }
+    @keyframes scaleIn { from { opacity: 0; transform: scale(0.92); } to { opacity: 1; transform: scale(1); } }
+    @keyframes overlayIn { from { opacity: 0; } to { opacity: 1; } }
+    .fade-up { animation: fadeUp 0.4s cubic-bezier(.32,.72,0,1) both; }
+    .scale-in { animation: scaleIn 0.35s cubic-bezier(.32,.72,0,1) both; }
+    .nav-item { display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; flex: 1; padding: 8px 0 4px; transition: opacity 0.15s ease; }
+    .nav-item:active { opacity: 0.6; }
+  </style>
+</helmet>
+
+<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#EDEDF2,#E4E4EA);">
+<div class="frame" style="--accent:{{accentColor}}; width:402px; height:874px; border-radius:44px; border:1px solid rgba(0,0,0,0.08); box-shadow:0 40px 80px -24px rgba(0,0,0,0.35), 0 12px 28px rgba(0,0,0,0.12);">
+
+  <!-- ============ ONBOARDING ============ -->
+  <sc-if value="{{isOnboarding}}" hint-placeholder-val="{{true}}">
+    <div style="height:100%; display:flex; flex-direction:column;">
+
+      <sc-if value="{{obShowProgress}}" hint-placeholder-val="{{true}}">
+        <div style="flex-shrink:0; padding:22px 24px 8px;">
+          <div style="height:4px; background:var(--separator); border-radius:2px; overflow:hidden;">
+            <div style="height:100%; background:var(--accent); border-radius:2px; transition:width .5s cubic-bezier(.32,.72,0,1); width:{{obProgressPct}}%;"></div>
+          </div>
+        </div>
+      </sc-if>
+
+      <div class="scroll" style="flex:1; min-height:0;">
+
+        <sc-if value="{{obStepWelcome}}" hint-placeholder-val="{{true}}">
+          <div class="fade-up" style="height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:32px; text-align:center;">
+            <div class="scale-in" style="width:88px; height:88px; border-radius:26px; background:color-mix(in srgb, var(--accent) 14%, white); display:flex; align-items:center; justify-content:center; margin-bottom:24px;">
+              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="{{accentColor}}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8Z"/></svg>
+            </div>
+            <div style="font-size:32px; font-weight:700; letter-spacing:-0.02em; line-height:1.15; margin-bottom:12px;">Welcome to<br/>PowerTracker</div>
+            <div style="font-size:16px; color:var(--text-secondary); line-height:1.5; max-width:280px; margin-bottom:32px;">Track your electricity usage under the Gruha Jyothi scheme and stay within your free 200-unit limit.</div>
+            <div style="width:100%; max-width:320px; display:flex; flex-direction:column; gap:10px; margin-bottom:32px;">
+              <div class="card" style="display:flex; align-items:center; gap:12px; padding:14px 16px; box-shadow:none; border:1px solid var(--separator);">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="{{accentColor}}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="12" width="3.5" height="8" rx="1"/><rect x="10.25" y="6" width="3.5" height="14" rx="1"/><rect x="16.5" y="9" width="3.5" height="11" rx="1"/></svg>
+                <div style="font-size:14px; color:var(--text-secondary); text-align:left;">Track daily consumption in real-time</div>
+              </div>
+              <div class="card" style="display:flex; align-items:center; gap:12px; padding:14px 16px; box-shadow:none; border:1px solid var(--separator);">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="{{accentColor}}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 8-7 9-4-1-7-4.5-7-9V6l7-3Z"/></svg>
+                <div style="font-size:14px; color:var(--text-secondary); text-align:left;">Get alerts before exceeding your limit</div>
+              </div>
+              <div class="card" style="display:flex; align-items:center; gap:12px; padding:14px 16px; box-shadow:none; border:1px solid var(--separator);">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="{{accentColor}}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.5.4.8 1 .8 1.7V16h5.6v-.5c0-.7.3-1.3.8-1.7A6 6 0 0 0 12 3Z"/></svg>
+                <div style="font-size:14px; color:var(--text-secondary); text-align:left;">Personalized energy-saving tips</div>
+              </div>
+            </div>
+            <button class="btn-primary" onClick="{{obGetStarted}}" style="width:100%; max-width:320px; padding:17px; font-size:17px;">
+              Get Started
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+            </button>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{obStepPhone}}" hint-placeholder-val="{{true}}">
+          <div class="fade-up" style="padding:12px 24px 24px; display:flex; flex-direction:column; min-height:calc(100% - 8px); justify-content:center;">
+            <div style="font-size:26px; font-weight:700; letter-spacing:-0.02em; margin-bottom:6px;">Enter your mobile number</div>
+            <div style="font-size:15px; color:var(--text-secondary); margin-bottom:28px;">We'll send you an OTP to verify</div>
+            <div style="font-size:12px; font-weight:600; letter-spacing:0.06em; color:var(--text-secondary); text-transform:uppercase; margin-bottom:8px;">Mobile Number</div>
+            <input class="field" type="tel" value="{{phone}}" onChange="{{setPhone}}" placeholder="98765 43210" style="width:100%; padding:15px 16px; font-size:17px; font-weight:500;"/>
+            <button class="btn-primary" onClick="{{sendOtp}}" style="width:100%; padding:16px; font-size:16px; margin-top:28px; {{sendOtpStyle}}">
+              Send OTP
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+            </button>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{obStepOtp}}" hint-placeholder-val="{{true}}">
+          <div class="fade-up" style="padding:20px 24px 24px;">
+            <div class="pressable" onClick="{{obBack}}" style="display:inline-flex; align-items:center; gap:6px; color:var(--text-secondary); font-size:15px; margin-bottom:20px;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
+              Back
+            </div>
+            <div style="font-size:26px; font-weight:700; letter-spacing:-0.02em; margin-bottom:6px;">Verify OTP</div>
+            <div style="font-size:15px; color:var(--text-secondary); margin-bottom:28px;">Enter the 6-digit code sent to {{phone}}</div>
+            <div style="font-size:12px; font-weight:600; letter-spacing:0.06em; color:var(--text-secondary); text-transform:uppercase; margin-bottom:8px;">OTP Code</div>
+            <input class="field num" type="tel" value="{{otp}}" onChange="{{setOtp}}" placeholder="123456" maxlength="6" style="width:100%; padding:15px 16px; font-size:22px; font-weight:600; letter-spacing:0.5em; text-align:center;"/>
+            <div style="font-size:12px; color:var(--text-tertiary); margin-top:8px;">Demo: use 123456</div>
+            <button class="btn-primary" onClick="{{verifyOtp}}" style="width:100%; padding:16px; font-size:16px; margin-top:24px; {{verifyStyle}}">
+              Verify
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+            </button>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{obStepConsumerId}}" hint-placeholder-val="{{true}}">
+          <div class="fade-up" style="padding:20px 24px 24px;">
+            <div class="pressable" onClick="{{obBack}}" style="display:inline-flex; align-items:center; gap:6px; color:var(--text-secondary); font-size:15px; margin-bottom:20px;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
+              Back
+            </div>
+            <div style="font-size:26px; font-weight:700; letter-spacing:-0.02em; margin-bottom:6px;">Consumer ID</div>
+            <div style="font-size:15px; color:var(--text-secondary); margin-bottom:28px;">Found on your electricity bill</div>
+            <div style="font-size:12px; font-weight:600; letter-spacing:0.06em; color:var(--text-secondary); text-transform:uppercase; margin-bottom:8px;">Consumer ID</div>
+            <input class="field" type="text" value="{{consumerId}}" onChange="{{setConsumerId}}" placeholder="e.g. 09040123456" style="width:100%; padding:15px 16px; font-size:17px; font-weight:500;"/>
+            <button class="btn-primary" onClick="{{continueConsumerId}}" style="width:100%; padding:16px; font-size:16px; margin-top:24px; {{continueConsumerStyle}}">
+              Continue
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+            </button>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{obStepEscom}}" hint-placeholder-val="{{true}}">
+          <div class="fade-up" style="padding:20px 24px 24px;">
+            <div class="pressable" onClick="{{obBack}}" style="display:inline-flex; align-items:center; gap:6px; color:var(--text-secondary); font-size:15px; margin-bottom:20px;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
+              Back
+            </div>
+            <div style="font-size:26px; font-weight:700; letter-spacing:-0.02em; margin-bottom:6px;">Select your ESCOM</div>
+            <div style="font-size:15px; color:var(--text-secondary); margin-bottom:20px;">Your electricity supply company</div>
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              <sc-for list="{{escomList}}" as="item" hint-placeholder-count="5">
+                <div class="pressable" onClick="{{item.pick}}" style="padding:15px 16px; border-radius:14px; font-size:15px; font-weight:600; {{item.rowStyle}}">
+                  {{item.label}}
+                </div>
+              </sc-for>
+            </div>
+            <button class="btn-primary" onClick="{{continueEscom}}" style="width:100%; padding:16px; font-size:16px; margin-top:22px; {{continueEscomStyle}}">
+              Continue
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+            </button>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{obStepProfile}}" hint-placeholder-val="{{true}}">
+          <div class="fade-up" style="padding:20px 24px 24px;">
+            <div class="pressable" onClick="{{obBack}}" style="display:inline-flex; align-items:center; gap:6px; color:var(--text-secondary); font-size:15px; margin-bottom:20px;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
+              Back
+            </div>
+            <div style="font-size:26px; font-weight:700; letter-spacing:-0.02em; margin-bottom:6px;">Household Details</div>
+            <div style="font-size:15px; color:var(--text-secondary); margin-bottom:26px;">Help us personalize your experience</div>
+            <div style="font-size:12px; font-weight:600; letter-spacing:0.06em; color:var(--text-secondary); text-transform:uppercase; margin-bottom:8px;">Your Name</div>
+            <input class="field" type="text" value="{{name}}" onChange="{{setName}}" placeholder="e.g. Lakshmi" style="width:100%; padding:15px 16px; font-size:17px; font-weight:500; margin-bottom:20px;"/>
+            <div style="font-size:12px; font-weight:600; letter-spacing:0.06em; color:var(--text-secondary); text-transform:uppercase; margin-bottom:10px;">Family Members</div>
+            <div style="display:flex; align-items:center; gap:18px;">
+              <div class="stepper-btn" onClick="{{decMembers}}">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14"/></svg>
+              </div>
+              <div class="num" style="font-size:22px; font-weight:700; width:28px; text-align:center;">{{members}}</div>
+              <div class="stepper-btn" onClick="{{incMembers}}">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+              </div>
+            </div>
+            <button class="btn-primary" onClick="{{continueProfile}}" style="width:100%; padding:16px; font-size:16px; margin-top:26px; {{continueProfileStyle}}">
+              Continue
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+            </button>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{obStepAppliances}}" hint-placeholder-val="{{true}}">
+          <div class="fade-up" style="padding:20px 24px 16px;">
+            <div class="pressable" onClick="{{obBack}}" style="display:inline-flex; align-items:center; gap:6px; color:var(--text-secondary); font-size:15px; margin-bottom:16px;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
+              Back
+            </div>
+            <div style="font-size:26px; font-weight:700; letter-spacing:-0.02em; margin-bottom:4px;">Your Appliances</div>
+            <div style="font-size:15px; color:var(--text-secondary); margin-bottom:18px;">Select what you have at home</div>
+            <div style="display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px; padding-bottom:8px;">
+              <sc-for list="{{presetList}}" as="item" hint-placeholder-count="10">
+                <div class="pressable" onClick="{{item.toggle}}" style="padding:14px; border-radius:16px; border:1.5px solid var(--separator); {{item.cardStyle}}">
+                  <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+                    <div style="width:32px; height:32px; border-radius:10px; display:flex; align-items:center; justify-content:center; background:{{item.tint}};">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{item.color}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8Z"/></svg>
+                    </div>
+                    <sc-if value="{{item.selected}}" hint-placeholder-val="{{false}}">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{accentColor}}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                    </sc-if>
+                  </div>
+                  <div style="font-size:13px; font-weight:600; line-height:1.25;">{{item.name}}</div>
+                  <div class="num" style="font-size:11px; color:var(--text-tertiary); margin-top:2px;">{{item.watt}}W</div>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+          <div style="padding:12px 24px 22px; border-top:1px solid var(--separator);">
+            <button class="btn-primary" onClick="{{continueAppliances}}" style="width:100%; padding:16px; font-size:16px;">
+              Continue with {{selectedCount}} appliances
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+            </button>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{obStepDone}}" hint-placeholder-val="{{true}}">
+          <div class="fade-up" style="height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:32px; text-align:center;">
+            <div class="scale-in" style="width:88px; height:88px; border-radius:50%; background:var(--green-tint); display:flex; align-items:center; justify-content:center; margin-bottom:24px;">
+              <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="{{'#34C759'}}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+            </div>
+            <div style="font-size:28px; font-weight:700; letter-spacing:-0.02em; margin-bottom:12px;">You're all set!</div>
+            <div style="font-size:16px; color:var(--text-secondary); line-height:1.5; max-width:280px; margin-bottom:32px;">Start logging your meter readings to track your electricity usage and stay within the free limit.</div>
+            <button class="btn-primary" onClick="{{finishOnboarding}}" style="width:100%; max-width:300px; padding:17px; font-size:17px;">Go to Dashboard</button>
+          </div>
+        </sc-if>
+
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- ============ MAIN APP SHELL ============ -->
+  <sc-if value="{{isAppShell}}" hint-placeholder-val="{{false}}">
+    <div style="height:100%; display:flex; flex-direction:column; background:var(--bg);">
+
+      <div class="scroll" style="flex:1; min-height:0;">
+
+        <!-- DASHBOARD -->
+        <sc-if value="{{isDashboard}}" hint-placeholder-val="{{true}}">
+          <div class="fade-up" style="padding:22px 20px 100px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:20px;">
+              <div>
+                <div style="font-size:11px; font-weight:600; letter-spacing:0.08em; text-transform:uppercase; color:var(--text-tertiary); margin-bottom:2px;">My Residence</div>
+                <div style="font-size:28px; font-weight:700; letter-spacing:-0.02em;">Grid Overview</div>
+              </div>
+              <div style="display:flex; align-items:center; gap:10px;">
+                <div style="display:inline-flex; align-items:center; gap:6px; padding:7px 12px; border-radius:999px; background:{{statusBg}};">
+                  <div style="width:6px; height:6px; border-radius:50%; background:{{statusColor}};"></div>
+                  <div style="font-size:11px; font-weight:700; letter-spacing:0.04em; color:{{statusColor}};">{{statusLabel}}</div>
+                </div>
+                <div class="pressable" onClick="{{goSettings}}" style="width:36px; height:36px; border-radius:50%; background:var(--surface); box-shadow:0 1px 2px rgba(0,0,0,0.06); display:flex; align-items:center; justify-content:center;">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--text-secondary)" stroke-width="1.8" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><circle cx="15" cy="6" r="2"/><line x1="4" y1="12" x2="20" y2="12"/><circle cx="9" cy="12" r="2"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="16" cy="18" r="2"/></svg>
+                </div>
+              </div>
+            </div>
+
+            <div class="card" style="padding:28px 20px 22px; margin-bottom:14px; display:flex; flex-direction:column; align-items:center;">
+              <div style="position:relative; width:196px; height:196px;">
+                <svg width="196" height="196" viewBox="0 0 196 196" style="transform:rotate(-90deg);">
+                  <circle cx="98" cy="98" r="86" fill="none" stroke="var(--surface-alt)" stroke-width="15"/>
+                  <circle cx="98" cy="98" r="86" fill="none" stroke="{{accentColor}}" stroke-width="15" stroke-linecap="round" stroke-dasharray="540.4" stroke-dashoffset="{{ringOffset}}" style="transition:stroke-dashoffset 1.1s cubic-bezier(.32,.72,0,1);"/>
+                </svg>
+                <div style="position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;">
+                  <div class="num" style="font-size:46px; font-weight:700; letter-spacing:-0.02em; line-height:1;">{{usedUnits}}</div>
+                  <div style="font-size:12px; font-weight:600; color:var(--text-tertiary); text-transform:uppercase; letter-spacing:0.05em; margin-top:4px;">of {{freeLimit}} units</div>
+                  <div style="margin-top:10px; padding:5px 12px; border-radius:999px; background:color-mix(in srgb, var(--accent) 12%, white);">
+                    <div class="num" style="font-size:12px; font-weight:700; color:var(--accent);">{{usedPct}}% used</div>
+                  </div>
+                </div>
+              </div>
+              <button class="btn-primary" onClick="{{goReading}}" style="width:100%; max-width:280px; padding:15px; font-size:15px; margin-top:22px;">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l10.5-10.5a2 2 0 0 0 0-2.8l-1.2-1.2a2 2 0 0 0-2.8 0L4 16v4Z"/></svg>
+                Log Current Meter Reading
+              </button>
+            </div>
+
+            <div class="card fade-up" style="padding:20px; margin-bottom:14px;">
+              <div style="font-size:12px; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; color:var(--text-tertiary); margin-bottom:16px;">This Month's Forecast</div>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-bottom:{{forecastGap}}px;">
+                <div>
+                  <div style="font-size:11px; color:var(--text-tertiary); text-transform:uppercase; letter-spacing:0.04em; margin-bottom:4px;">Projected Total</div>
+                  <div class="num" style="font-size:24px; font-weight:700; letter-spacing:-0.01em;">{{projectedTotal}}</div>
+                  <div class="num" style="font-size:12px; color:var(--text-tertiary); margin-top:2px;">~{{dailyAvg}} units/day</div>
+                </div>
+                <div>
+                  <div style="font-size:11px; color:var(--text-tertiary); text-transform:uppercase; letter-spacing:0.04em; margin-bottom:4px;">Cycle Remaining</div>
+                  <div class="num" style="font-size:24px; font-weight:700; letter-spacing:-0.01em;">{{remainingDays}} Days</div>
+                  <div style="font-size:12px; color:var(--text-tertiary); margin-top:2px;">until reset</div>
+                </div>
+              </div>
+              <sc-if value="{{willExceed}}" hint-placeholder-val="{{true}}">
+                <div style="display:flex; gap:10px; padding:13px 14px; border-radius:14px; background:var(--orange-tint);">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--orange)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0; margin-top:1px;"><path d="M12 3 2 21h20L12 3Z"/><line x1="12" y1="9" x2="12" y2="14"/><circle cx="12" cy="17.3" r="0.6" fill="var(--orange)" stroke="none"/></svg>
+                  <div style="font-size:13px; color:#8a5200; line-height:1.4;">Forecasted to exceed your free limit by ~{{excess}} units this cycle.</div>
+                </div>
+              </sc-if>
+            </div>
+
+            <div class="card pressable fade-up" onClick="{{goAppliancesFromDash}}" style="padding:16px; margin-bottom:14px; display:flex; align-items:center; justify-content:space-between;">
+              <div style="display:flex; align-items:center; gap:12px;">
+                <div style="width:40px; height:40px; border-radius:12px; background:color-mix(in srgb, var(--accent) 14%, white); display:flex; align-items:center; justify-content:center;">
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="{{accentColor}}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8Z"/></svg>
+                </div>
+                <div>
+                  <div style="font-size:15px; font-weight:600;">{{activeApplianceCount}} appliances tracked</div>
+                  <div class="num" style="font-size:12px; color:var(--text-tertiary); margin-top:1px;">~{{totalDailyEst}} est. units/day</div>
+                </div>
+              </div>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--text-tertiary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+            </div>
+
+            <div class="card fade-up" style="padding:20px; margin-bottom:14px;">
+              <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:2px;">
+                <div style="font-size:12px; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; color:var(--text-tertiary);">Top Consumers</div>
+                <div style="font-size:12px; color:var(--text-tertiary);">{{activeApplianceCount}} active</div>
+              </div>
+              <div style="display:flex; flex-direction:column;">
+                <sc-for list="{{topContributors}}" as="item" hint-placeholder-count="5">
+                  <div style="display:flex; align-items:center; gap:10px; padding:12px 0; border-bottom:1px solid var(--separator);">
+                    <div style="width:30px; height:30px; border-radius:9px; flex-shrink:0; display:flex; align-items:center; justify-content:center; background:{{item.tint}};">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="{{item.color}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8Z"/></svg>
+                    </div>
+                    <div style="flex:1; min-width:0;">
+                      <div style="font-size:14px; font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{item.name}}</div>
+                      <div style="height:4px; border-radius:2px; background:var(--surface-alt); margin-top:6px; overflow:hidden;">
+                        <div style="height:100%; border-radius:2px; background:{{item.color}}; width:{{item.pct}}%;"></div>
+                      </div>
+                    </div>
+                    <div style="text-align:right; flex-shrink:0;">
+                      <div class="num" style="font-size:13px; font-weight:700;">{{item.monthly}}<span style="font-size:10px; font-weight:500; color:var(--text-tertiary);">/mo</span></div>
+                    </div>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+
+            <div class="card pressable fade-up" onClick="{{goTipsFromDash}}" style="padding:20px;">
+              <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
+                <div style="font-size:12px; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; color:var(--text-tertiary);">Efficiency Engine</div>
+                <div style="font-size:10px; font-weight:700; letter-spacing:0.04em; color:var(--accent); background:color-mix(in srgb, var(--accent) 12%, white); padding:4px 9px; border-radius:999px;">QUICK WIN</div>
+              </div>
+              <div style="display:flex; gap:12px; align-items:flex-start;">
+                <div style="width:38px; height:38px; border-radius:12px; background:var(--orange-tint); display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--orange)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.5.4.8 1 .8 1.7V16h5.6v-.5c0-.7.3-1.3.8-1.7A6 6 0 0 0 12 3Z"/></svg>
+                </div>
+                <div style="flex:1; min-width:0;">
+                  <div style="font-size:15px; font-weight:600; margin-bottom:3px;">{{tipTitle}}</div>
+                  <div style="font-size:13px; color:var(--text-secondary); line-height:1.4;">{{tipContent}}</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </sc-if>
+
+        <!-- READING -->
+        <sc-if value="{{isReading}}" hint-placeholder-val="{{false}}">
+          <div style="padding:22px 20px 100px;">
+            <div style="font-size:28px; font-weight:700; letter-spacing:-0.02em; margin-bottom:18px;">Log Reading</div>
+
+            <sc-if value="{{readSelect}}" hint-placeholder-val="{{true}}">
+              <div class="fade-up">
+                <div class="card" style="padding:16px; margin-bottom:18px;">
+                  <div style="font-size:11px; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; color:var(--text-tertiary); margin-bottom:6px;">Last Reading</div>
+                  <div style="display:flex; align-items:baseline; gap:6px;">
+                    <span class="num" style="font-size:24px; font-weight:700;">{{lastReadingVal}}</span>
+                    <span style="font-size:14px; color:var(--text-tertiary);">units</span>
+                  </div>
+                  <div style="font-size:12px; color:var(--text-tertiary); margin-top:4px;">{{lastReadingDate}}</div>
+                </div>
+                <div style="font-size:12px; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; color:var(--text-tertiary); margin-bottom:10px;">Choose Input Method</div>
+                <div class="card pressable" onClick="{{chooseManual}}" style="padding:18px; display:flex; align-items:center; gap:14px; margin-bottom:10px;">
+                  <div style="width:46px; height:46px; border-radius:14px; background:color-mix(in srgb, var(--accent) 14%, white); display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+                    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="{{accentColor}}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l10.5-10.5a2 2 0 0 0 0-2.8l-1.2-1.2a2 2 0 0 0-2.8 0L4 16v4Z"/></svg>
+                  </div>
+                  <div style="flex:1;">
+                    <div style="font-size:15px; font-weight:600;">Manual Entry</div>
+                    <div style="font-size:13px; color:var(--text-secondary); margin-top:1px;">Type your meter reading directly</div>
+                  </div>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--text-tertiary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+                </div>
+                <div class="card pressable" onClick="{{chooseCamera}}" style="padding:18px; display:flex; align-items:center; gap:14px;">
+                  <div style="width:46px; height:46px; border-radius:14px; background:color-mix(in srgb, var(--accent) 14%, white); display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+                    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="{{accentColor}}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2h6l2 2h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="3.5"/></svg>
+                  </div>
+                  <div style="flex:1;">
+                    <div style="font-size:15px; font-weight:600;">Camera / Photo</div>
+                    <div style="font-size:13px; color:var(--text-secondary); margin-top:1px;">Upload a photo of your meter</div>
+                  </div>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--text-tertiary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+                </div>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{readManual}}" hint-placeholder-val="{{false}}">
+              <div class="fade-up">
+                <div class="pressable" onClick="{{backToSelect}}" style="display:inline-flex; align-items:center; gap:6px; color:var(--text-secondary); font-size:15px; margin-bottom:14px;">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
+                  Back
+                </div>
+                <div class="card" style="padding:24px 20px;">
+                  <div style="text-align:center; margin-bottom:20px;">
+                    <div style="font-size:11px; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; color:var(--text-tertiary); margin-bottom:6px;">Current Meter Reading</div>
+                    <div style="font-size:12px; color:var(--text-tertiary);">Check the number on your electricity meter</div>
+                  </div>
+                  <input class="num" type="text" value="{{manualValue}}" onChange="{{setManualValue}}" placeholder="0" style="width:100%; text-align:center; font-size:44px; font-weight:700; border:none; border-bottom:2px solid var(--separator); outline:none; background:transparent; padding:12px 0 16px; margin-bottom:20px;"/>
+                  <button class="btn-primary" onClick="{{saveManual}}" style="width:100%; padding:16px; font-size:16px; {{saveManualStyle}}">
+                    Save Reading
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                  </button>
+                </div>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{readCamera}}" hint-placeholder-val="{{false}}">
+              <div class="fade-up">
+                <div class="pressable" onClick="{{backToSelect}}" style="display:inline-flex; align-items:center; gap:6px; color:var(--text-secondary); font-size:15px; margin-bottom:14px;">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
+                  Back
+                </div>
+                <div class="card" style="padding:24px 20px;">
+                  <div style="text-align:center; margin-bottom:12px;">
+                    <div style="font-size:11px; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; color:var(--text-tertiary); margin-bottom:6px;">Detected Reading</div>
+                    <div style="font-size:12px; color:var(--accent);">Please verify the value below</div>
+                  </div>
+                  <input class="num" type="text" value="{{manualValue}}" onChange="{{setManualValue}}" style="width:100%; text-align:center; font-size:44px; font-weight:700; border:none; border-bottom:2px solid var(--accent); outline:none; background:transparent; padding:12px 0 16px; margin-bottom:20px;"/>
+                  <button class="btn-primary" onClick="{{saveManual}}" style="width:100%; padding:16px; font-size:16px;">
+                    Confirm &amp; Save
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                  </button>
+                </div>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{readSuccess}}" hint-placeholder-val="{{false}}">
+              <div class="scale-in" style="display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding-top:80px;">
+                <div style="width:76px; height:76px; border-radius:50%; background:var(--green-tint); display:flex; align-items:center; justify-content:center; margin-bottom:20px;">
+                  <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#34C759" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                </div>
+                <div style="font-size:22px; font-weight:700; margin-bottom:6px;">Reading Saved!</div>
+                <div class="num" style="font-size:14px; color:var(--text-secondary); margin-bottom:24px;">{{manualValue}} units logged</div>
+                <button class="btn-secondary" onClick="{{doneReading}}" style="padding:13px 28px; font-size:15px;">Done</button>
+              </div>
+            </sc-if>
+          </div>
+        </sc-if>
+
+        <!-- APPLIANCES -->
+        <sc-if value="{{isAppliances}}" hint-placeholder-val="{{false}}">
+          <div style="padding:22px 20px 100px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:18px;">
+              <div>
+                <div style="font-size:28px; font-weight:700; letter-spacing:-0.02em;">Appliances</div>
+                <div class="num" style="font-size:12px; color:var(--text-tertiary); margin-top:2px;">~{{totalDailyEst}} est. units/day</div>
+              </div>
+              <div class="pressable" onClick="{{openAddModal}}" style="width:36px; height:36px; border-radius:50%; background:color-mix(in srgb, var(--accent) 14%, white); display:flex; align-items:center; justify-content:center;">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="{{accentColor}}" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+              </div>
+            </div>
+
+            <div class="card pressable fade-up" onClick="{{goWhatIf}}" style="padding:16px; margin-bottom:16px; display:flex; align-items:center; gap:12px; background:color-mix(in srgb, var(--accent) 7%, white); border:1px solid color-mix(in srgb, var(--accent) 20%, transparent); box-shadow:none;">
+              <div style="width:38px; height:38px; border-radius:12px; background:color-mix(in srgb, var(--accent) 16%, white); display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="{{accentColor}}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="3"/><rect x="8" y="6" width="8" height="3" rx="1"/><circle cx="8.5" cy="13" r="1" fill="{{accentColor}}" stroke="none"/><circle cx="12" cy="13" r="1" fill="{{accentColor}}" stroke="none"/><circle cx="15.5" cy="13" r="1" fill="{{accentColor}}" stroke="none"/></svg>
+              </div>
+              <div style="flex:1;">
+                <div style="font-size:14px; font-weight:600;">What-If Calculator</div>
+                <div style="font-size:12px; color:var(--text-secondary);">See how much you'd save by cutting usage</div>
+              </div>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--text-tertiary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+            </div>
+
+            <sc-for list="{{applianceGroups}}" as="grp" hint-placeholder-count="6">
+              <div class="fade-up" style="margin-bottom:16px;">
+                <div style="font-size:12px; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; color:var(--text-tertiary); margin-bottom:8px;">{{grp.label}}</div>
+                <div class="card" style="overflow:hidden;">
+                  <sc-for list="{{grp.items}}" as="a" hint-placeholder-count="2">
+                    <div style="display:flex; align-items:center; gap:12px; padding:14px 16px; border-bottom:1px solid var(--separator);">
+                      <div style="width:36px; height:36px; border-radius:11px; flex-shrink:0; display:flex; align-items:center; justify-content:center; background:{{a.tint}};">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{a.color}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8Z"/></svg>
+                      </div>
+                      <div style="flex:1; min-width:0;">
+                        <div style="font-size:14px; font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{a.name}}</div>
+                        <div class="num" style="font-size:11px; color:var(--text-tertiary); margin-top:1px;">~{{a.daily}} units/day</div>
+                      </div>
+                      <div style="display:flex; align-items:center; gap:6px;">
+                        <div class="stepper-btn" style="width:24px; height:24px;" onClick="{{a.decQty}}">
+                          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"/></svg>
+                        </div>
+                        <div class="num" style="font-size:13px; font-weight:600; width:16px; text-align:center;">{{a.qty}}</div>
+                        <div class="stepper-btn" style="width:24px; height:24px;" onClick="{{a.incQty}}">
+                          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+                        </div>
+                      </div>
+                      <div class="toggle {{a.toggleClass}}" onClick="{{a.toggleActive}}"><div class="thumb"></div></div>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+        </sc-if>
+
+        <!-- TIPS -->
+        <sc-if value="{{isTips}}" hint-placeholder-val="{{false}}">
+          <div style="padding:22px 0 100px;">
+            <div style="font-size:28px; font-weight:700; letter-spacing:-0.02em; margin:0 20px 16px;">Tips</div>
+            <div class="scroll" style="display:flex; gap:8px; padding:0 20px 4px; margin-bottom:14px; overflow-x:auto;">
+              <sc-for list="{{tipCategories}}" as="c" hint-placeholder-count="5">
+                <div class="chip {{c.cls}}" onClick="{{c.pick}}" style="padding:9px 16px;">{{c.label}}</div>
+              </sc-for>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:10px; padding:0 20px;">
+              <sc-for list="{{filteredTips}}" as="t" hint-placeholder-count="6">
+                <div class="card fade-up" style="padding:16px;">
+                  <div style="display:flex; gap:12px;">
+                    <div style="width:38px; height:38px; border-radius:12px; background:var(--orange-tint); display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--orange)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.5.4.8 1 .8 1.7V16h5.6v-.5c0-.7.3-1.3.8-1.7A6 6 0 0 0 12 3Z"/></svg>
+                    </div>
+                    <div style="flex:1; min-width:0;">
+                      <div style="display:flex; align-items:center; gap:6px; margin-bottom:3px; flex-wrap:wrap;">
+                        <div style="font-size:15px; font-weight:600;">{{t.title}}</div>
+                        <sc-if value="{{t.high}}" hint-placeholder-val="{{false}}">
+                          <div style="font-size:9px; font-weight:700; letter-spacing:0.04em; color:var(--orange); background:var(--orange-tint); padding:3px 7px; border-radius:6px;">HIGH SAVINGS</div>
+                        </sc-if>
+                      </div>
+                      <div style="font-size:13px; color:var(--text-secondary); line-height:1.45; margin-bottom:6px;">{{t.content}}</div>
+                      <sc-if value="{{t.matches}}" hint-placeholder-val="{{false}}">
+                        <div style="display:inline-block; font-size:10px; color:var(--accent); background:color-mix(in srgb, var(--accent) 10%, white); padding:3px 9px; border-radius:999px;">Matches your appliances</div>
+                      </sc-if>
+                    </div>
+                  </div>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+        </sc-if>
+
+        <!-- HISTORY -->
+        <sc-if value="{{isHistory}}" hint-placeholder-val="{{false}}">
+          <div style="padding:22px 20px 100px;">
+            <div style="font-size:28px; font-weight:700; letter-spacing:-0.02em; margin-bottom:16px;">History</div>
+            <div style="display:flex; background:var(--surface-alt); border-radius:12px; padding:3px; gap:2px; margin-bottom:16px;">
+              <sc-for list="{{histRanges}}" as="r" hint-placeholder-count="3">
+                <div class="pressable" onClick="{{r.pick}}" style="flex:1; text-align:center; padding:8px 0; border-radius:9px; font-size:13px; font-weight:600; {{r.style}}">{{r.label}}</div>
+              </sc-for>
+            </div>
+
+            <div class="card" style="padding:18px 16px 16px; margin-bottom:14px;">
+              <div style="font-size:12px; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; color:var(--text-tertiary); margin-bottom:16px;">Daily Consumption</div>
+              <div style="position:relative; height:150px; display:flex; align-items:flex-end; gap:6px; padding-bottom:2px;">
+                <div style="position:absolute; left:0; right:0; border-top:1.5px dashed var(--orange); opacity:0.6; bottom:{{limitLinePct}}%;"></div>
+                <sc-for list="{{chartBars}}" as="b" hint-placeholder-count="10">
+                  <div style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%;">
+                    <div style="width:100%; max-width:22px; border-radius:5px 5px 2px 2px; background:{{accentColor}}; height:{{b.pct}}%; transition:height .5s cubic-bezier(.32,.72,0,1);"></div>
+                  </div>
+                </sc-for>
+              </div>
+              <div style="display:flex; align-items:center; justify-content:center; gap:6px; margin-top:12px;">
+                <div style="width:8px; height:8px; border-radius:2px; background:{{accentColor}};"></div>
+                <div style="font-size:10px; color:var(--text-tertiary);">Daily units</div>
+                <div style="width:10px; height:1.5px; background:var(--orange); margin-left:10px;"></div>
+                <div style="font-size:10px; color:var(--text-tertiary);">Daily limit (~{{dailyLimitVal}})</div>
+              </div>
+            </div>
+
+            <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:10px;">
+              <div class="card" style="padding:14px; text-align:center;">
+                <div style="font-size:10px; font-weight:700; letter-spacing:0.05em; text-transform:uppercase; color:var(--text-tertiary); margin-bottom:6px;">Average</div>
+                <div class="num" style="font-size:18px; font-weight:700;">{{histAvg}}</div>
+                <div style="font-size:10px; color:var(--text-tertiary); margin-top:2px;">units/day</div>
+              </div>
+              <div class="card" style="padding:14px; text-align:center;">
+                <div style="font-size:10px; font-weight:700; letter-spacing:0.05em; text-transform:uppercase; color:var(--text-tertiary); margin-bottom:6px;">Peak</div>
+                <div class="num" style="font-size:18px; font-weight:700;">{{histMax}}</div>
+                <div style="font-size:10px; color:var(--text-tertiary); margin-top:2px;">units/day</div>
+              </div>
+              <div class="card" style="padding:14px; text-align:center;">
+                <div style="font-size:10px; font-weight:700; letter-spacing:0.05em; text-transform:uppercase; color:var(--text-tertiary); margin-bottom:6px;">Trend</div>
+                <div style="display:flex; align-items:center; justify-content:center; margin-top:2px;">
+                  <sc-if value="{{histTrendUp}}" hint-placeholder-val="{{false}}">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 6h6v6"/></svg>
+                  </sc-if>
+                  <sc-if value="{{histTrendDown}}" hint-placeholder-val="{{true}}">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#34C759" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l6 6 4-4 8 8"/><path d="M15 17h6v-6"/></svg>
+                  </sc-if>
+                </div>
+                <div style="font-size:10px; color:{{trendColor}}; margin-top:2px; font-weight:600;">{{trendLabel}}</div>
+              </div>
+            </div>
+          </div>
+        </sc-if>
+
+        <!-- WHAT-IF -->
+        <sc-if value="{{isWhatif}}" hint-placeholder-val="{{false}}">
+          <div style="padding:22px 20px 100px;">
+            <div style="display:flex; align-items:center; gap:12px; margin-bottom:8px;">
+              <div class="pressable" onClick="{{whatifBack}}" style="width:34px; height:34px; border-radius:50%; background:var(--surface); box-shadow:0 1px 2px rgba(0,0,0,0.06); display:flex; align-items:center; justify-content:center;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--text-secondary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
+              </div>
+              <div style="font-size:28px; font-weight:700; letter-spacing:-0.02em;">What-If</div>
+            </div>
+            <div style="font-size:14px; color:var(--text-secondary); margin:0 0 18px 46px;">See how reducing appliance hours can lower your consumption</div>
+
+            <sc-if value="{{hasSavings}}" hint-placeholder-val="{{false}}">
+              <div class="card fade-up" style="padding:18px; margin-bottom:16px; background:color-mix(in srgb, var(--accent) 8%, white); box-shadow:none; border:1px solid color-mix(in srgb, var(--accent) 22%, transparent);">
+                <div style="font-size:12px; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; color:var(--accent); margin-bottom:12px;">Projected Savings</div>
+                <div style="display:grid; grid-template-columns:1fr 1fr 1fr;">
+                  <div style="text-align:center;">
+                    <div class="num" style="font-size:19px; font-weight:700; color:var(--accent);">{{savedDaily}}</div>
+                    <div style="font-size:10px; color:var(--text-tertiary); margin-top:2px;">units/day</div>
+                  </div>
+                  <div style="text-align:center; border-left:1px solid color-mix(in srgb, var(--accent) 20%, transparent); border-right:1px solid color-mix(in srgb, var(--accent) 20%, transparent);">
+                    <div class="num" style="font-size:19px; font-weight:700; color:var(--accent);">{{savedMonthly}}</div>
+                    <div style="font-size:10px; color:var(--text-tertiary); margin-top:2px;">units/month</div>
+                  </div>
+                  <div style="text-align:center;">
+                    <div class="num" style="font-size:19px; font-weight:700; color:var(--accent);">₹{{savedRupees}}</div>
+                    <div style="font-size:10px; color:var(--text-tertiary); margin-top:2px;">saved/month</div>
+                  </div>
+                </div>
+              </div>
+            </sc-if>
+
+            <div style="font-size:12px; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; color:var(--text-tertiary); margin-bottom:10px;">Adjust Usage</div>
+            <div style="display:flex; flex-direction:column; gap:10px;">
+              <sc-for list="{{waSliders}}" as="s" hint-placeholder-count="4">
+                <div class="card" style="padding:16px;">
+                  <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+                    <div style="font-size:14px; font-weight:500;">{{s.name}}</div>
+                    <div class="num" style="font-size:11px; color:var(--text-tertiary);">{{s.hoursLabel}}</div>
+                  </div>
+                  <div style="display:flex; align-items:center; gap:12px;">
+                    <input type="range" min="0" max="100" step="5" value="{{s.reduction}}" onChange="{{s.setReduction}}" style="flex:1;"/>
+                    <div class="num" style="width:44px; text-align:right; font-size:14px; font-weight:700; color:{{s.pctColor}};">-{{s.reduction}}%</div>
+                  </div>
+                  <sc-if value="{{s.active}}" hint-placeholder-val="{{false}}">
+                    <div style="display:flex; align-items:center; gap:5px; margin-top:8px;">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="{{accentColor}}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l6 6 4-4 8 8"/><path d="M15 17h6v-6"/></svg>
+                      <div class="num" style="font-size:11px; color:{{accentColor}};">Save ~{{s.savedDay}} units/day</div>
+                    </div>
+                  </sc-if>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+        </sc-if>
+
+        <!-- SETTINGS -->
+        <sc-if value="{{isSettings}}" hint-placeholder-val="{{false}}">
+          <div style="padding:22px 20px 100px;">
+            <div style="display:flex; align-items:center; gap:12px; margin-bottom:22px;">
+              <div class="pressable" onClick="{{settingsBack}}" style="width:34px; height:34px; border-radius:50%; background:var(--surface); box-shadow:0 1px 2px rgba(0,0,0,0.06); display:flex; align-items:center; justify-content:center;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--text-secondary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
+              </div>
+              <div style="font-size:28px; font-weight:700; letter-spacing:-0.02em;">Settings</div>
+            </div>
+
+            <div style="font-size:12px; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; color:var(--text-tertiary); margin-bottom:8px;">Profile</div>
+            <div class="card" style="margin-bottom:20px; overflow:hidden;">
+              <div style="padding:14px 16px; border-bottom:1px solid var(--separator);">
+                <div style="font-size:11px; font-weight:600; letter-spacing:0.05em; text-transform:uppercase; color:var(--text-tertiary); margin-bottom:6px;">Name</div>
+                <input class="field" type="text" value="{{editName}}" onChange="{{setEditName}}" style="width:100%; padding:10px 12px; font-size:15px; font-weight:500;"/>
+              </div>
+              <div style="padding:14px 16px; border-bottom:1px solid var(--separator);">
+                <div style="font-size:11px; font-weight:600; letter-spacing:0.05em; text-transform:uppercase; color:var(--text-tertiary); margin-bottom:6px;">Family Size</div>
+                <input class="field num" type="text" value="{{editMembers}}" onChange="{{setEditMembers}}" style="width:100%; padding:10px 12px; font-size:15px; font-weight:500;"/>
+              </div>
+              <div class="pressable" onClick="{{saveProfile}}" style="padding:14px 16px; font-size:14px; font-weight:600; color:{{accentColor}};">Save Changes</div>
+            </div>
+
+            <div style="font-size:12px; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; color:var(--text-tertiary); margin-bottom:8px;">House Details</div>
+            <div class="card" style="margin-bottom:20px; overflow:hidden;">
+              <div style="display:flex; align-items:center; justify-content:space-between; padding:14px 16px; border-bottom:1px solid var(--separator);">
+                <div style="font-size:14px; color:var(--text-secondary);">ESCOM</div>
+                <div style="font-size:14px; font-weight:600;">{{escomVal}}</div>
+              </div>
+              <div style="display:flex; align-items:center; justify-content:space-between; padding:14px 16px; border-bottom:1px solid var(--separator);">
+                <div style="font-size:14px; color:var(--text-secondary);">Consumer ID</div>
+                <div class="num" style="font-size:14px; font-weight:600;">{{consumerIdVal}}</div>
+              </div>
+              <div style="display:flex; align-items:center; justify-content:space-between; padding:14px 16px;">
+                <div style="font-size:14px; color:var(--text-secondary);">Free Unit Limit</div>
+                <div class="num" style="font-size:14px; font-weight:600;">{{freeLimitVal}} units</div>
+              </div>
+            </div>
+
+            <div style="font-size:12px; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; color:var(--text-tertiary); margin-bottom:8px;">Notifications</div>
+            <div class="card" style="margin-bottom:20px; overflow:hidden;">
+              <div class="pressable" onClick="{{toggleNotif}}" style="display:flex; align-items:center; justify-content:space-between; padding:14px 16px;">
+                <div style="display:flex; align-items:center; gap:10px;">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="{{accentColor}}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 4 1.5 5.5 2 6H4c.5-.5 2-2 2-6Z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>
+                  <div style="font-size:14px;">Usage Alerts</div>
+                </div>
+                <div class="toggle {{notifClass}}"><div class="thumb"></div></div>
+              </div>
+            </div>
+
+            <div style="font-size:12px; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; color:var(--text-tertiary); margin-bottom:8px;">Data</div>
+            <div class="card" style="margin-bottom:20px; overflow:hidden;">
+              <div class="pressable" style="display:flex; align-items:center; justify-content:space-between; padding:14px 16px; border-bottom:1px solid var(--separator);">
+                <div style="display:flex; align-items:center; gap:10px;">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--text-tertiary)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 19h16"/></svg>
+                  <div style="font-size:14px;">Export Data</div>
+                </div>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--text-tertiary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+              </div>
+              <div class="pressable" onClick="{{openClearModal}}" style="display:flex; align-items:center; justify-content:space-between; padding:14px 16px;">
+                <div style="display:flex; align-items:center; gap:10px;">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M6 7l1 13a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-13"/><path d="M9 7V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3"/></svg>
+                  <div style="font-size:14px; color:var(--red);">Clear All Data</div>
+                </div>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.5;"><path d="M9 6l6 6-6 6"/></svg>
+              </div>
+            </div>
+
+            <div style="text-align:center; padding-top:8px;">
+              <div style="font-size:11px; color:var(--text-tertiary); font-weight:600;">PowerTracker v2.0.0</div>
+              <div style="font-size:10px; color:var(--text-tertiary); opacity:0.7; margin-top:2px;">Gruha Jyothi Electricity Tracker</div>
+            </div>
+          </div>
+        </sc-if>
+
+      </div>
+
+      <!-- BOTTOM NAV -->
+      <div style="flex-shrink:0; display:flex; align-items:stretch; padding:0 6px; background:rgba(255,255,255,0.82); backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px); border-top:1px solid var(--separator);">
+        <div class="nav-item" onClick="{{goHome}}">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="{{navHomeColor}}" stroke-width="{{navHomeWidth}}" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v9a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1v-9"/></svg>
+          <div style="font-size:10px; font-weight:600; color:{{navHomeColor}};">Home</div>
+        </div>
+        <div class="nav-item" onClick="{{goLog}}">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="{{navLogColor}}" stroke-width="{{navLogWidth}}" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2h6l2 2h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="3.5"/></svg>
+          <div style="font-size:10px; font-weight:600; color:{{navLogColor}};">Log</div>
+        </div>
+        <div class="nav-item" onClick="{{goAppl}}">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="{{navApplColor}}" stroke-width="{{navApplWidth}}" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8Z"/></svg>
+          <div style="font-size:10px; font-weight:600; color:{{navApplColor}};">Appliances</div>
+        </div>
+        <div class="nav-item" onClick="{{goTips}}">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="{{navTipsColor}}" stroke-width="{{navTipsWidth}}" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.5.4.8 1 .8 1.7V16h5.6v-.5c0-.7.3-1.3.8-1.7A6 6 0 0 0 12 3Z"/></svg>
+          <div style="font-size:10px; font-weight:600; color:{{navTipsColor}};">Tips</div>
+        </div>
+        <div class="nav-item" onClick="{{goHist}}">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="{{navHistColor}}" stroke-width="{{navHistWidth}}" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="12" width="3.5" height="8" rx="1"/><rect x="10.25" y="6" width="3.5" height="14" rx="1"/><rect x="16.5" y="9" width="3.5" height="11" rx="1"/></svg>
+          <div style="font-size:10px; font-weight:600; color:{{navHistColor}};">History</div>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- ============ MODALS ============ -->
+  <sc-if value="{{showAddModal}}" hint-placeholder-val="{{false}}">
+    <div onClick="{{closeAddModal}}" style="position:absolute; inset:0; z-index:20; display:flex; align-items:flex-end;">
+      <div style="position:absolute; inset:0; background:rgba(0,0,0,0.4); animation:overlayIn .25s ease both;"></div>
+      <div onClick="{{stopProp}}" style="position:relative; width:100%; max-height:82%; background:var(--surface); border-radius:28px 28px 0 0; animation:sheetIn .38s cubic-bezier(.32,.72,0,1) both; overflow-y:auto; padding-bottom:28px;">
+        <div style="display:flex; justify-content:center; padding:10px 0 4px;"><div style="width:36px; height:5px; border-radius:3px; background:var(--separator);"></div></div>
+        <div style="padding:8px 22px 4px; font-size:18px; font-weight:700;">Add Appliance</div>
+        <div style="padding:16px 22px 0;">
+          <div style="font-size:12px; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; color:var(--text-tertiary); margin-bottom:10px;">Quick Add from Presets</div>
+          <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:20px;">
+            <sc-for list="{{quickPresets}}" as="p" hint-placeholder-count="6">
+              <div class="pressable" onClick="{{p.add}}" style="padding:12px 6px; border-radius:14px; border:1px solid var(--separator); text-align:center;">
+                <div style="width:26px; height:26px; border-radius:8px; margin:0 auto 6px; display:flex; align-items:center; justify-content:center; background:{{p.tint}};">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="{{p.color}}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8Z"/></svg>
+                </div>
+                <div style="font-size:11px; font-weight:600; line-height:1.2;">{{p.name}}</div>
+              </div>
+            </sc-for>
+          </div>
+          <div style="border-top:1px solid var(--separator); padding-top:16px;">
+            <div style="font-size:12px; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; color:var(--text-tertiary); margin-bottom:12px;">Or Add Custom</div>
+            <input class="field" type="text" value="{{newName}}" onChange="{{setNewName}}" placeholder="Name" style="width:100%; padding:12px 14px; font-size:14px; margin-bottom:10px;"/>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px;">
+              <input class="field num" type="text" value="{{newWattage}}" onChange="{{setNewWattage}}" placeholder="Wattage (W)" style="width:100%; padding:12px 14px; font-size:14px;"/>
+              <input class="field num" type="text" value="{{newHours}}" onChange="{{setNewHours}}" placeholder="Hours/Day" style="width:100%; padding:12px 14px; font-size:14px;"/>
+            </div>
+            <button class="btn-primary" onClick="{{addCustom}}" style="width:100%; padding:14px; font-size:15px; {{addCustomStyle}}">Add Appliance</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{showClearModal}}" hint-placeholder-val="{{false}}">
+    <div onClick="{{closeClearModal}}" style="position:absolute; inset:0; z-index:20; display:flex; align-items:flex-end;">
+      <div style="position:absolute; inset:0; background:rgba(0,0,0,0.4); animation:overlayIn .25s ease both;"></div>
+      <div onClick="{{stopProp}}" style="position:relative; width:100%; background:var(--surface); border-radius:28px 28px 0 0; animation:sheetIn .38s cubic-bezier(.32,.72,0,1) both; padding:8px 22px 30px;">
+        <div style="display:flex; justify-content:center; padding:10px 0 4px;"><div style="width:36px; height:5px; border-radius:3px; background:var(--separator);"></div></div>
+        <div style="padding:10px 0 4px; font-size:18px; font-weight:700;">Clear All Data?</div>
+        <div style="font-size:14px; color:var(--text-secondary); line-height:1.5; padding:6px 0 22px;">This will permanently delete all your readings, appliances, and settings. This action cannot be undone.</div>
+        <div style="display:flex; gap:10px;">
+          <button class="btn-secondary" onClick="{{closeClearModal}}" style="flex:1; padding:14px; font-size:15px;">Cancel</button>
+          <button class="btn-danger" onClick="{{confirmClear}}" style="flex:1; padding:14px; font-size:15px;">Clear Everything</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+</div>
+</div>
+</x-dc>
+
+<script data-dc-script data-props='{"accentColor":{"editor":"color","default":"#0071E3","options":["#0071E3","#34C759","#FF9500","#AF52DE","#FF3B30"]}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      screen: 'onboarding',
+      obStep: 0,
+      phone: '',
+      otp: '',
+      consumerId: '',
+      escom: '',
+      name: '',
+      members: 4,
+      selectedPresets: ['fridge','fan','led','wm'],
+
+      readingMode: 'select',
+      readingSuccess: false,
+      manualValue: '',
+
+      appliances: [
+        { id: 'fridge', name: 'Refrigerator', category: 'cooling', wattage: 150, hours: 24, qty: 1, active: true },
+        { id: 'fan', name: 'Ceiling Fan', category: 'cooling', wattage: 75, hours: 10, qty: 3, active: true },
+        { id: 'led', name: 'LED Lights', category: 'lighting', wattage: 60, hours: 6, qty: 1, active: true },
+        { id: 'wm', name: 'Washing Machine', category: 'laundry', wattage: 500, hours: 1, qty: 1, active: true },
+        { id: 'geyser', name: 'Water Heater', category: 'water_heating', wattage: 2000, hours: 0.5, qty: 1, active: true },
+        { id: 'tv', name: 'Television', category: 'entertainment', wattage: 120, hours: 5, qty: 1, active: true },
+        { id: 'mixer', name: 'Mixer Grinder', category: 'kitchen', wattage: 750, hours: 0.5, qty: 1, active: true },
+        { id: 'ac', name: 'Air Conditioner', category: 'cooling', wattage: 1500, hours: 4, qty: 1, active: false },
+        { id: 'laptop', name: 'Laptop', category: 'computing', wattage: 65, hours: 6, qty: 1, active: true },
+      ],
+
+      tipsCategory: 'all',
+      histRange: 'week',
+      reductions: {},
+
+      notifications: true,
+      showAddModal: false,
+      showClearModal: false,
+      newName: '', newWattage: '', newHours: '8',
+
+      editName: 'Lakshmi',
+      editMembers: '4',
+    };
+  }
+
+  catColor(cat) {
+    const m = { cooling: '#5E5CE6', kitchen: '#FF9500', lighting: '#FFD60A', entertainment: '#AF52DE', laundry: '#30B0C7', water_heating: '#FF3B30', computing: '#0071E3', other: '#8E8E93' };
+    return m[cat] || '#8E8E93';
+  }
+  catLabel(cat) {
+    const m = { cooling: 'Cooling', kitchen: 'Kitchen', lighting: 'Lighting', entertainment: 'Entertainment', laundry: 'Laundry', water_heating: 'Water Heating', computing: 'Computing', other: 'Other' };
+    return m[cat] || 'Other';
+  }
+  tint(hex) {
+    return 'color-mix(in srgb, ' + hex + ' 16%, white)';
+  }
+  dailyUnits(a) { return (a.wattage * a.hours * a.qty) / 1000; }
+
+  presetsCatalog() {
+    return [
+      { id: 'fridge', name: 'Refrigerator', category: 'cooling', watt: 150 },
+      { id: 'fan', name: 'Ceiling Fan', category: 'cooling', watt: 75 },
+      { id: 'led', name: 'LED Lights', category: 'lighting', watt: 60 },
+      { id: 'wm', name: 'Washing Machine', category: 'laundry', watt: 500 },
+      { id: 'geyser', name: 'Water Heater', category: 'water_heating', watt: 2000 },
+      { id: 'tv', name: 'Television', category: 'entertainment', watt: 120 },
+      { id: 'mixer', name: 'Mixer Grinder', category: 'kitchen', watt: 750 },
+      { id: 'ac', name: 'Air Conditioner', category: 'cooling', watt: 1500 },
+      { id: 'laptop', name: 'Laptop', category: 'computing', watt: 65 },
+      { id: 'iron', name: 'Iron Box', category: 'other', watt: 1000 },
+    ];
+  }
+
+  renderVals() {
+    const s = this.state;
+    const accent = this.props.accentColor || '#0071E3';
+    const on = (v) => v ? '1' : '';
+
+    // ---------- ONBOARDING ----------
+    const steps = ['welcome','phone','otp','consumerId','escom','profile','appliances','done'];
+    const stepName = steps[s.obStep];
+    const goStep = (n) => this.setState({ obStep: n });
+    const presetsCat = this.presetsCatalog();
+
+    const escomNames = ['BESCOM', 'MESCOM', 'CESC', 'HESCOM', 'GESCOM'];
+    const escomList = escomNames.map((name) => ({
+      label: name,
+      rowStyle: s.escom === name
+        ? ('background:color-mix(in srgb, ' + accent + ' 14%, white); border:1.5px solid color-mix(in srgb, ' + accent + ' 40%, transparent); color:' + accent + ';')
+        : 'background:var(--surface-alt); border:1.5px solid transparent; color:var(--text-primary);',
+      pick: () => this.setState({ escom: name }),
+    }));
+
+    const presetList = presetsCat.map((p) => {
+      const selected = s.selectedPresets.includes(p.id);
+      return {
+        name: p.name, watt: p.watt,
+        color: this.catColor(p.category), tint: this.tint(this.catColor(p.category)),
+        selected: selected,
+        cardStyle: selected
+          ? ('border-color:' + accent + '; background:color-mix(in srgb, ' + accent + ' 8%, white);')
+          : 'background:var(--surface);',
+        toggle: () => {
+          const set = new Set(s.selectedPresets);
+          if (set.has(p.id)) { set.delete(p.id); } else { set.add(p.id); }
+          this.setState({ selectedPresets: Array.from(set) });
+        },
+      };
+    });
+
+    const disabledStyle = 'opacity:0.35; pointer-events:none;';
+    const phoneOk = s.phone.replace(/\D/g,'').length >= 10;
+    const otpOk = s.otp.replace(/\D/g,'').length === 6;
+    const consumerOk = s.consumerId.trim().length > 0;
+    const escomOk = !!s.escom;
+    const profileOk = s.name.trim().length > 0;
+
+    // ---------- DASHBOARD ----------
+    const freeLimit = 200;
+    const activeAppliances = s.appliances.filter(a => a.active);
+    const totalDailyEst = activeAppliances.reduce((sum,a) => sum + this.dailyUnits(a), 0);
+    const unitsUsed = 118;
+    const usedPct = Math.round((unitsUsed / freeLimit) * 100);
+    const circumference = 540.4;
+    const ringOffset = circumference - (Math.min(usedPct,100)/100) * circumference;
+    const status = usedPct >= 85 ? 'danger' : usedPct >= 65 ? 'warning' : 'safe';
+    const statusMap = {
+      safe: { label: 'ON TRACK', color: '#34C759', bg: 'var(--green-tint)' },
+      warning: { label: 'AT RISK', color: '#FF9500', bg: 'var(--orange-tint)' },
+      danger: { label: 'OVER LIMIT', color: '#FF3B30', bg: 'var(--red-tint)' },
+    };
+    const dailyAvg = 7.4;
+    const remainingDays = 12;
+    const projectedTotal = +(dailyAvg * 30).toFixed(1);
+    const willExceed = projectedTotal > freeLimit;
+    const excess = +(projectedTotal - freeLimit).toFixed(1);
+
+    const sortedContrib = [...activeAppliances].map(a => ({ ...a, daily: this.dailyUnits(a) })).sort((a,b) => b.daily - a.daily).slice(0,5);
+    const maxDaily = sortedContrib.length ? sortedContrib[0].daily : 1;
+    const topContributors = sortedContrib.map(a => ({
+      name: a.name,
+      color: this.catColor(a.category), tint: this.tint(this.catColor(a.category)),
+      pct: Math.round((a.daily / maxDaily) * 100),
+      monthly: (a.daily * 30).toFixed(1),
+    }));
+
+    // ---------- READING ----------
+    const setManual = (e) => { const clean = e.target.value.replace(/[^0-9.]/g,''); this.setState({ manualValue: clean }); };
+    const manualOk = s.manualValue.trim().length > 0;
+
+    // ---------- APPLIANCES ----------
+    const catOrder = ['cooling','kitchen','lighting','laundry','water_heating','entertainment','computing','other'];
+    const present = catOrder.filter(c => s.appliances.some(a => a.category === c));
+    const applianceGroups = present.map(cat => ({
+      label: this.catLabel(cat),
+      items: s.appliances.filter(a => a.category === cat).map(a => ({
+        name: a.name,
+        color: this.catColor(a.category), tint: this.tint(this.catColor(a.category)),
+        daily: this.dailyUnits(a).toFixed(1),
+        qty: a.qty,
+        toggleClass: a.active ? 'on' : '',
+        incQty: () => this.setState({ appliances: s.appliances.map(x => x.id===a.id ? {...x, qty: x.qty+1} : x) }),
+        decQty: () => this.setState({ appliances: s.appliances.map(x => x.id===a.id ? {...x, qty: Math.max(1,x.qty-1)} : x) }),
+        toggleActive: () => this.setState({ appliances: s.appliances.map(x => x.id===a.id ? {...x, active: !x.active} : x) }),
+      })),
+    }));
+
+    const quickPresets = presetsCat.slice(0,6).map(p => ({
+      name: p.name, color: this.catColor(p.category), tint: this.tint(this.catColor(p.category)),
+      add: () => {
+        this.setState({
+          appliances: [...s.appliances, { id: p.id + '-' + Date.now(), name: p.name, category: p.category, wattage: p.watt, hours: 4, qty: 1, active: true }],
+          showAddModal: false,
+        });
+      },
+    }));
+    const newOk = s.newName.trim().length > 0 && s.newWattage.trim().length > 0;
+
+    // ---------- TIPS ----------
+    const allTips = [
+      { id:1, title:'Run your AC at 24°C', content:'Every degree lower can add 6-8% to your cooling cost. 24°C is the sweet spot.', category:'cooling', high:true, matches: s.appliances.some(a=>a.id==='ac'&&a.active) },
+      { id:2, title:'Switch to LED bulbs', content:'LEDs use up to 80% less energy than incandescent bulbs and last far longer.', category:'lighting', high:false, matches: s.appliances.some(a=>a.id==='led'&&a.active) },
+      { id:3, title:'Unplug idle chargers', content:'Devices left plugged in still draw a trickle of power around the clock.', category:'computing', high:false, matches: s.appliances.some(a=>a.id==='laptop'&&a.active) },
+      { id:4, title:'Run full laundry loads', content:'Half-loads use nearly the same energy as full ones — batch your washing.', category:'laundry', high:false, matches: s.appliances.some(a=>a.id==='wm'&&a.active) },
+      { id:5, title:'Lower your geyser thermostat', content:'Set your water heater to 55°C — hotter settings waste energy as standby loss.', category:'water_heating', high:true, matches: s.appliances.some(a=>a.id==='geyser'&&a.active) },
+      { id:6, title:'Use your TV’s eco mode', content:'Power-saving picture modes can cut a television’s draw by a third.', category:'entertainment', high:false, matches: s.appliances.some(a=>a.id==='tv'&&a.active) },
+    ];
+    const catList = ['all','cooling','kitchen','lighting','laundry','water_heating','entertainment','computing'];
+    const tipCategories = catList.map(c => ({
+      label: c === 'all' ? 'All' : this.catLabel(c),
+      cls: s.tipsCategory === c ? 'on' : '',
+      pick: () => this.setState({ tipsCategory: c }),
+    }));
+    const filteredTips = allTips.filter(t => s.tipsCategory === 'all' || t.category === s.tipsCategory)
+      .sort((a,b) => (b.matches - a.matches) || ((b.high?1:0)-(a.high?1:0)));
+
+    // ---------- HISTORY ----------
+    const histData = {
+      week:    { bars: [6.2,7.8,5.9,8.4,7.1,6.7,9.2], avg: 7.3, max: 9.2, min: 5.9, up: false },
+      month:   { bars: [5.8,7.1,6.4,8.9,7.6,5.2,6.9,9.6,7.0,6.1,7.8,4.8], avg: 7.0, max: 9.6, min: 4.8, up: false },
+      quarter: { bars: [6.0,6.8,6.4,7.2,7.6,7.0,8.4,7.9,9.1,8.6,10.1,8.9], avg: 7.6, max: 10.1, min: 5.2, up: true },
+    };
+    const hd = histData[s.histRange];
+    const maxBar = Math.max(...hd.bars, 8);
+    const dailyLimitVal = (freeLimit/30).toFixed(1);
+    const chartBars = hd.bars.map(v => ({ pct: Math.round((v/maxBar)*100) }));
+    const limitLinePct = Math.round((dailyLimitVal/maxBar)*100);
+    const histRanges = [
+      { key:'week', label:'Week' }, { key:'month', label:'Month' }, { key:'quarter', label:'Quarter' },
+    ].map(r => ({
+      label: r.label,
+      style: s.histRange === r.key ? ('background:var(--surface); color:var(--text-primary); box-shadow:0 1px 3px rgba(0,0,0,0.08);') : 'color:var(--text-secondary);',
+      pick: () => this.setState({ histRange: r.key }),
+    }));
+
+    // ---------- WHAT-IF ----------
+    const waBase = ['fridge','fan','geyser','tv'];
+    let totalSavedDaily = 0;
+    const waSliders = waBase.map(id => {
+      const a = s.appliances.find(x => x.id === id);
+      if (!a) return null;
+      const reduction = s.reductions[id] || 0;
+      const reducedHours = +(a.hours * (1 - reduction/100)).toFixed(1);
+      const savedDay = +((a.wattage * (a.hours - reducedHours) * a.qty)/1000).toFixed(2);
+      totalSavedDaily += savedDay;
+      return {
+        name: a.name,
+        hoursLabel: a.hours + 'h → ' + reducedHours + 'h',
+        reduction: reduction,
+        active: reduction > 0,
+        pctColor: reduction > 0 ? accent : 'var(--text-secondary)',
+        savedDay: savedDay.toFixed(2),
+        setReduction: (e) => this.setState({ reductions: { ...s.reductions, [id]: parseInt(e.target.value,10) } }),
+      };
+    }).filter(Boolean);
+    const savedMonthly = +(totalSavedDaily*30).toFixed(1);
+    const savedRupees = Math.round(savedMonthly*6);
+
+    // ---------- STYLE HELPERS ----------
+    const primaryBtnDisabled = (ok) => ok ? '' : disabledStyle;
+
+    return {
+      accentColor: accent,
+
+      isOnboarding: s.screen === 'onboarding',
+      isAppShell: s.screen !== 'onboarding',
+      isDashboard: s.screen === 'dashboard',
+      isReading: s.screen === 'reading',
+      isAppliances: s.screen === 'appliances',
+      isTips: s.screen === 'tips',
+      isHistory: s.screen === 'history',
+      isWhatif: s.screen === 'whatif',
+      isSettings: s.screen === 'settings',
+
+      obShowProgress: stepName !== 'welcome' && stepName !== 'done',
+      obProgressPct: Math.round((Math.max(0,s.obStep) / 6) * 100),
+      obStepWelcome: stepName === 'welcome',
+      obStepPhone: stepName === 'phone',
+      obStepOtp: stepName === 'otp',
+      obStepConsumerId: stepName === 'consumerId',
+      obStepEscom: stepName === 'escom',
+      obStepProfile: stepName === 'profile',
+      obStepAppliances: stepName === 'appliances',
+      obStepDone: stepName === 'done',
+      obGetStarted: () => goStep(1),
+      obBack: () => goStep(Math.max(0, s.obStep-1)),
+
+      phone: s.phone, setPhone: (e) => this.setState({ phone: e.target.value }),
+      sendOtp: () => { if (!phoneOk) return; goStep(2); },
+      sendOtpStyle: primaryBtnDisabled(phoneOk),
+
+      otp: s.otp, setOtp: (e) => this.setState({ otp: e.target.value }),
+      verifyOtp: () => { if (!otpOk) return; goStep(3); },
+      verifyStyle: primaryBtnDisabled(otpOk),
+
+      consumerId: s.consumerId, setConsumerId: (e) => this.setState({ consumerId: e.target.value }),
+      continueConsumerId: () => { if (!consumerOk) return; goStep(4); },
+      continueConsumerStyle: primaryBtnDisabled(consumerOk),
+
+      escomList,
+      continueEscom: () => { if (!escomOk) return; goStep(5); },
+      continueEscomStyle: primaryBtnDisabled(escomOk),
+
+      name: s.name, setName: (e) => this.setState({ name: e.target.value }),
+      members: s.members,
+      incMembers: () => this.setState({ members: Math.min(10, s.members+1) }),
+      decMembers: () => this.setState({ members: Math.max(1, s.members-1) }),
+      continueProfile: () => { if (!profileOk) return; goStep(6); },
+      continueProfileStyle: primaryBtnDisabled(profileOk),
+
+      presetList,
+      selectedCount: s.selectedPresets.length,
+      continueAppliances: () => goStep(7),
+
+      finishOnboarding: () => this.setState({ screen: 'dashboard' }),
+
+      statusLabel: statusMap[status].label, statusColor: statusMap[status].color, statusBg: statusMap[status].bg,
+      usedUnits: unitsUsed, freeLimit, usedPct, ringOffset,
+      projectedTotal: projectedTotal.toFixed(1), dailyAvg: dailyAvg.toFixed(1), remainingDays,
+      willExceed, excess, forecastGap: willExceed ? 16 : 0,
+      activeApplianceCount: activeAppliances.length, totalDailyEst: totalDailyEst.toFixed(1),
+      topContributors,
+      tipTitle: allTips[4].title, tipContent: allTips[4].content,
+      goReading: () => this.setState({ screen:'reading', readingMode:'select', readingSuccess:false }),
+      goSettings: () => this.setState({ screen:'settings' }),
+      goAppliancesFromDash: () => this.setState({ screen:'appliances' }),
+      goTipsFromDash: () => this.setState({ screen:'tips' }),
+
+      lastReadingVal: '2481', lastReadingDate: '20 Aug 2026',
+      readSelect: s.readingMode === 'select' && !s.readingSuccess,
+      readManual: s.readingMode === 'manual' && !s.readingSuccess,
+      readCamera: s.readingMode === 'camera' && !s.readingSuccess,
+      readSuccess: s.readingSuccess,
+      chooseManual: () => this.setState({ readingMode:'manual', manualValue:'' }),
+      chooseCamera: () => this.setState({ readingMode:'camera', manualValue:'2536' }),
+      backToSelect: () => this.setState({ readingMode:'select' }),
+      manualValue: s.manualValue, setManualValue: setManual,
+      saveManual: () => { if (!manualOk) return; this.setState({ readingSuccess:true }); },
+      saveManualStyle: primaryBtnDisabled(manualOk),
+      doneReading: () => this.setState({ screen:'dashboard', readingMode:'select', readingSuccess:false }),
+
+      applianceGroups, goWhatIf: () => this.setState({ screen:'whatif' }),
+      showAddModal: s.showAddModal, openAddModal: () => this.setState({ showAddModal:true }), closeAddModal: () => this.setState({ showAddModal:false }),
+      quickPresets,
+      newName: s.newName, setNewName: (e) => this.setState({ newName:e.target.value }),
+      newWattage: s.newWattage, setNewWattage: (e) => this.setState({ newWattage:e.target.value }),
+      newHours: s.newHours, setNewHours: (e) => this.setState({ newHours:e.target.value }),
+      addCustomStyle: primaryBtnDisabled(newOk),
+      addCustom: () => {
+        if (!newOk) return;
+        this.setState({
+          appliances: [...s.appliances, { id:'custom-'+Date.now(), name:s.newName, category:'other', wattage: parseFloat(s.newWattage)||0, hours: parseFloat(s.newHours)||1, qty:1, active:true }],
+          newName:'', newWattage:'', newHours:'8', showAddModal:false,
+        });
+      },
+      stopProp: (e) => { if (e && e.stopPropagation) e.stopPropagation(); },
+
+      tipCategories, filteredTips,
+
+      histRanges, chartBars, limitLinePct, dailyLimitVal,
+      histAvg: hd.avg.toFixed(1), histMax: hd.max.toFixed(1),
+      trendColor: hd.up ? '#FF3B30' : '#34C759',
+      histTrendUp: hd.up, histTrendDown: !hd.up,
+      trendLabel: hd.up ? 'Increasing' : 'Decreasing',
+
+      whatifBack: () => this.setState({ screen:'appliances' }),
+      hasSavings: totalSavedDaily > 0,
+      savedDaily: totalSavedDaily.toFixed(2), savedMonthly: savedMonthly.toFixed(1), savedRupees,
+      waSliders,
+
+      settingsBack: () => this.setState({ screen:'dashboard' }),
+      editName: s.editName, setEditName: (e) => this.setState({ editName:e.target.value }),
+      editMembers: s.editMembers, setEditMembers: (e) => this.setState({ editMembers:e.target.value }),
+      saveProfile: () => {},
+      escomVal: 'BESCOM', consumerIdVal: '09040123456', freeLimitVal: 200,
+      notifClass: s.notifications ? 'on' : '', toggleNotif: () => this.setState({ notifications: !s.notifications }),
+      showClearModal: s.showClearModal, openClearModal: () => this.setState({ showClearModal:true }), closeClearModal: () => this.setState({ showClearModal:false }),
+      confirmClear: () => this.setState({ showClearModal:false, screen:'onboarding', obStep:0 }),
+
+      goHome: () => this.setState({ screen:'dashboard' }),
+      goLog: () => this.setState({ screen:'reading', readingMode:'select', readingSuccess:false }),
+      goAppl: () => this.setState({ screen:'appliances' }),
+      goTips: () => this.setState({ screen:'tips' }),
+      goHist: () => this.setState({ screen:'history' }),
+      navHomeColor: s.screen==='dashboard' ? accent : '#AEAEB2', navHomeWidth: s.screen==='dashboard' ? '2.1' : '1.6',
+      navLogColor: s.screen==='reading' ? accent : '#AEAEB2', navLogWidth: s.screen==='reading' ? '2.1' : '1.6',
+      navApplColor: s.screen==='appliances' ? accent : '#AEAEB2', navApplWidth: s.screen==='appliances' ? '2.1' : '1.6',
+      navTipsColor: s.screen==='tips' ? accent : '#AEAEB2', navTipsWidth: s.screen==='tips' ? '2.1' : '1.6',
+      navHistColor: s.screen==='history' ? accent : '#AEAEB2', navHistWidth: s.screen==='history' ? '2.1' : '1.6',
+    };
+  }
+}
+</script>
+</body>
+</html>
