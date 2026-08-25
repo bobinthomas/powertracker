@@ -7,6 +7,7 @@ import { useHouseholdStore } from '../stores/householdStore';
 import { useApplianceStore } from '../stores/applianceStore';
 import { appliancePresets, escomNames } from '../data/presets';
 import { getCategoryStyle } from '../utils/categoryStyle';
+import { wattageForStarRating, DEFAULT_STAR_RATING } from '../utils/starRating';
 import type { Escom } from '../types';
 
 const steps = ['welcome', 'phone', 'otp', 'consumerId', 'escom', 'profile', 'appliances', 'done'];
@@ -50,11 +51,13 @@ const OnboardingPage: React.FC = () => {
     for (const presetId of selectedPresets) {
       const preset = appliancePresets.find(p => p.id === presetId);
       if (preset) {
+        const starRating = preset.hasStarRating ? DEFAULT_STAR_RATING : undefined;
         await addAppliance({
           name: preset.name,
           presetId: preset.id,
           category: preset.category,
-          wattage: preset.defaultWattage,
+          wattage: starRating ? wattageForStarRating(preset.defaultWattage, starRating) : preset.defaultWattage,
+          starRating,
           dailyHours: preset.defaultDailyHours,
           quantity: 1,
           seasonal: false,
@@ -276,7 +279,9 @@ const OnboardingPage: React.FC = () => {
                         {isSelected && <Check size={16} className="text-accent" strokeWidth={2.5} />}
                       </div>
                       <div className="font-semibold text-text-primary text-[13px] leading-tight">{preset.name}</div>
-                      <div className="text-[11px] text-text-tertiary font-mono mt-0.5">{preset.defaultWattage}W</div>
+                      <div className="text-[11px] text-text-tertiary font-mono mt-0.5">
+                        {preset.defaultWattage}W{preset.hasStarRating ? ' · 3★' : ''}
+                      </div>
                     </button>
                   );
                 })}

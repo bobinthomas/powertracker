@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Camera, Keyboard, ArrowRight, Check, ArrowLeft, Upload } from 'lucide-react';
 import { PageLayout } from '../components/layout/PageLayout';
@@ -19,15 +19,33 @@ const ReadingPage: React.FC = () => {
     ? [...readings].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())[0]
     : null;
 
+  // Auto-return to Dashboard after a successful save — cleared on unmount so
+  // navigating away early doesn't leave a stale timer to yank the user back
+  // to Dashboard later from wherever they've since navigated.
+  useEffect(() => {
+    if (!showSuccess) return;
+    const timer = setTimeout(() => navigate('/'), 1500);
+    return () => clearTimeout(timer);
+  }, [showSuccess, navigate]);
+
+  // Simulated OCR processing — same cleanup guarantee as above.
+  useEffect(() => {
+    if (!isProcessing) return;
+    const timer = setTimeout(() => {
+      const mockReading = lastReading ? lastReading.units + Math.floor(Math.random() * 15) + 3 : Math.floor(Math.random() * 100) + 50;
+      setReadingValue(mockReading.toString());
+      setIsProcessing(false);
+    }, 2000);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isProcessing]);
+
   const handleManualSubmit = async () => {
     const value = parseFloat(readingValue);
     if (isNaN(value) || value < 0) return;
 
     await addReading(value, 'manual');
     setShowSuccess(true);
-    setTimeout(() => {
-      navigate('/');
-    }, 1500);
   };
 
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -36,13 +54,6 @@ const ReadingPage: React.FC = () => {
 
     setIsProcessing(true);
     setMode('camera');
-
-    // Simulate OCR processing
-    setTimeout(() => {
-      const mockReading = lastReading ? lastReading.units + Math.floor(Math.random() * 15) + 3 : Math.floor(Math.random() * 100) + 50;
-      setReadingValue(mockReading.toString());
-      setIsProcessing(false);
-    }, 2000);
   };
 
   if (showSuccess) {

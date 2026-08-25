@@ -111,11 +111,17 @@ export function calculateWhatIfSavings(
 }
 
 export function formatUnits(units: number): string {
-  return units.toFixed(1);
+  return units.toLocaleString('en-IN', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 }
 
 export function formatRupees(amount: number): string {
-  return `₹${amount.toFixed(0)}`;
+  return `₹${amount.toLocaleString('en-IN', { maximumFractionDigits: 0 })}`;
+}
+
+/** Caps display of absurd/extreme percentages (bad or test data) while showing real values normally. */
+export function formatPercent(pct: number): string {
+  if (pct >= 999) return '999%+';
+  return `${Math.round(pct)}%`;
 }
 
 export function getBillingCycleProgress(billingCycleStart: number): number {

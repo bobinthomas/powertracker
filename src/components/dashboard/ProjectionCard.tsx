@@ -1,6 +1,7 @@
 import React from 'react';
 import { AlertTriangle } from 'lucide-react';
 import { Card } from '../ui/Card';
+import { formatUnits } from '../../utils/calculations';
 
 interface ProjectionCardProps {
   projectedTotal: number;
@@ -28,10 +29,10 @@ export const ProjectionCard: React.FC<ProjectionCardProps> = ({
             Projected Total
           </div>
           <div className="text-2xl font-bold text-text-primary font-mono tracking-tight">
-            {projectedTotal.toFixed(1)}
+            {formatUnits(projectedTotal)}
           </div>
           <div className="text-xs text-text-tertiary font-mono mt-0.5">
-            ~{dailyAverage.toFixed(1)} units/day
+            ~{formatUnits(dailyAverage)} units/day
           </div>
         </div>
         <div>
@@ -51,7 +52,7 @@ export const ProjectionCard: React.FC<ProjectionCardProps> = ({
         <div className="flex items-start gap-3 bg-warning-bg rounded-2xl p-3.5">
           <AlertTriangle size={18} className="text-warning flex-shrink-0 mt-0.5" />
           <p className="text-sm text-warning leading-relaxed">
-            Forecasted to exceed your free limit by ~{excess.toFixed(1)} units this cycle.
+            Forecasted to exceed your free limit by ~{formatUnits(excess)} units this cycle.
           </p>
         </div>
       )}

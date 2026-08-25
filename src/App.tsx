@@ -3,6 +3,8 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import { BottomNav } from './components/layout/BottomNav';
 import { useHouseholdStore } from './stores/householdStore';
+import { useApplianceStore } from './stores/applianceStore';
+import { useReadingStore } from './stores/readingStore';
 import Dashboard from './pages/Dashboard';
 import ReadingPage from './pages/ReadingPage';
 import AppliancesPage from './pages/AppliancesPage';
@@ -19,8 +21,19 @@ const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) =
 };
 
 const App: React.FC = () => {
-  const { loadHousehold, isOnboarded } = useHouseholdStore();
-  useEffect(() => { loadHousehold(); }, []);
+  const { loadHousehold, household, connection, isOnboarded } = useHouseholdStore();
+  const { loadAppliances } = useApplianceStore();
+  const { loadReadings } = useReadingStore();
+
+  useEffect(() => { loadHousehold(); }, [loadHousehold]);
+
+  useEffect(() => {
+    if (household) loadAppliances(household.id);
+  }, [household, loadAppliances]);
+
+  useEffect(() => {
+    if (connection) loadReadings(connection.id);
+  }, [connection, loadReadings]);
 
   return (
     <BrowserRouter>

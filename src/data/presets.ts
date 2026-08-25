@@ -9,6 +9,8 @@ export interface AppliancePreset {
   defaultDailyHours: number;
   icon: string;
   tip: string;
+  /** True for appliance types that carry a BEE star rating in India (defaultWattage is the 3-star baseline) */
+  hasStarRating?: boolean;
 }
 
 export const appliancePresets: AppliancePreset[] = [
@@ -50,6 +52,7 @@ export const appliancePresets: AppliancePreset[] = [
     defaultWattage: 1200,
     wattageRange: [1000, 1500],
     defaultDailyHours: 4,
+    hasStarRating: true,
     icon: '❄️',
     tip: 'Set AC to 24-26°C — each degree lower uses ~6% more energy.',
   },
@@ -72,6 +75,7 @@ export const appliancePresets: AppliancePreset[] = [
     defaultWattage: 150,
     wattageRange: [100, 250],
     defaultDailyHours: 24,
+    hasStarRating: true,
     icon: '🧊',
     tip: 'Keep fridge at 3-4°C and freezer at -18°C. Defrost regularly for efficiency.',
   },
@@ -134,6 +138,7 @@ export const appliancePresets: AppliancePreset[] = [
     defaultWattage: 2000,
     wattageRange: [1500, 3000],
     defaultDailyHours: 1,
+    hasStarRating: true,
     icon: '🚿',
     tip: 'Heat water only for the time needed. Turn off geyser after morning bath.',
   },
@@ -178,6 +183,7 @@ export const appliancePresets: AppliancePreset[] = [
     defaultWattage: 500,
     wattageRange: [300, 800],
     defaultDailyHours: 1,
+    hasStarRating: true,
     icon: '👕',
     tip: 'Wash full loads only — half loads use nearly the same energy.',
   },

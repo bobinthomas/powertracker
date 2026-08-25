@@ -12,6 +12,7 @@ import { TipOfDay } from '../components/dashboard/TipOfDay';
 import { useHouseholdStore } from '../stores/householdStore';
 import { useApplianceStore } from '../stores/applianceStore';
 import { useProjection } from '../hooks/useProjection';
+import { formatUnits, formatPercent } from '../utils/calculations';
 
 const Dashboard: React.FC = () => {
   const navigate = useNavigate();
@@ -72,14 +73,14 @@ const Dashboard: React.FC = () => {
             <ProgressRing percentage={usedPct} size={180} strokeWidth={14} color={ringStyle.ring}>
               <div className="text-center">
                 <div className="text-[44px] font-bold text-text-primary leading-none tracking-tight font-mono">
-                  {Math.round(unitsUsed)}
+                  {Math.round(unitsUsed).toLocaleString('en-IN')}
                 </div>
                 <div className="text-[11px] font-mono text-text-tertiary uppercase tracking-wider mt-1">
                   of {freeUnitLimit} units
                 </div>
                 <div className="mt-2">
                   <span className={`text-[11px] font-mono font-semibold ${ringStyle.text} ${ringStyle.pillBg} px-2.5 py-1 rounded-full`}>
-                    {usedPct.toFixed(0)}% used
+                    {formatPercent(usedPct)} used
                   </span>
                 </div>
               </div>
@@ -130,7 +131,7 @@ const Dashboard: React.FC = () => {
                 {activeApplianceCount} appliances tracked
               </div>
               <div className="text-[12px] text-text-tertiary font-mono">
-                ~{totalDaily.toFixed(1)} est. units/day
+                ~{formatUnits(totalDaily)} est. units/day
               </div>
             </div>
           </div>

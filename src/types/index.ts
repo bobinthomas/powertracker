@@ -47,6 +47,7 @@ export interface Appliance {
   presetId?: string;
   category: ApplianceCategory;
   wattage: number;
+  starRating?: number;
   dailyHours: number;
   quantity: number;
   seasonal: boolean;
